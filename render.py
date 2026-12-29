@@ -7,6 +7,7 @@ Inside a Blender install:  blender -b -P render.py -- --blend chai.blend
 """
 import argparse
 import os
+import shutil
 import subprocess
 import sys
 
@@ -15,6 +16,25 @@ sys.path.insert(0, ROOT)
 import bpy  # noqa: E402
 from camkit.blender import bake, motion_blur  # noqa: E402
 from scenes import chai_take, chai_world  # noqa: E402
+
+
+def use_gpu(scene):
+    prefs = bpy.context.preferences.addons["cycles"].preferences
+    for kind in ("OPTIX", "CUDA", "HIP", "METAL", "ONEAPI"):
+        try:
+            prefs.compute_device_type = kind
+        except TypeError:                          # not in this Blender build
+            continue
+        prefs.get_devices()
+        found = [d for d in prefs.devices if d.type == kind]
+        if found:
+            for d in prefs.devices:
+                d.use = d.type == kind
+            scene.cycles.device = "GPU"
+            scene.cycles.denoising_use_gpu = True  # on the CPU this was 3/4 of a frame
+            print("rendering on", ", ".join(d.name for d in found))
+            return
+    print("no supported graphics card found, rendering on the CPU")
 
 
 def main():
@@ -26,17 +46,22 @@ def main():
     ap.add_argument("--height", type=int, default=640)
     ap.add_argument("--samples", type=int, default=12)
     ap.add_argument("--fps", type=int, default=24)
+    ap.add_argument("--gpu", action="store_true", help="render on the graphics card")
     a = ap.parse_args(argv)
+    if a.video and not shutil.which("ffmpeg"):
+        ap.error("--video needs ffmpeg on your PATH")
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     take = chai_take.build(a.fps)
     chai_world.build(take)
-    bake(take, shake=0.12)
+    bake(take, shake=0.12, loop=True)
     motion_blur()
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
     sc.cycles.samples, sc.cycles.use_denoising = a.samples, True
     sc.cycles.max_bounces = 4
+    if a.gpu:
+        use_gpu(sc)
     sc.view_settings.view_transform = "AgX"
     sc.view_settings.look = "AgX - Punchy"
     sc.view_settings.exposure = 0.45

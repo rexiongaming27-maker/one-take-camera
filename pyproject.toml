@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "one-take-camera"
+description = "Describe one continuous camera take as a chain of moves and bake it onto a Blender camera"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+keywords = ["blender", "camera", "animation", "cinematography", "bpy"]
+dynamic = ["version"]
+
+[project.urls]
+Homepage = "https://github.com/rexiongaming27-maker/one-take-camera"
+Issues = "https://github.com/rexiongaming27-maker/one-take-camera/issues"
+
+[tool.setuptools]
+packages = ["camkit"]
+
+[tool.setuptools.dynamic]
+version = { attr = "camkit.__version__" }
