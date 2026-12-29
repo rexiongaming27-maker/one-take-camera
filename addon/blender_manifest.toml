@@ -1,0 +1,13 @@
+schema_version = "1.0.0"
+
+id = "one_take_camera"
+version = "0.2.0"
+name = "One Take Camera"
+tagline = "Chain camera moves into one continuous take"
+maintainer = "rexiongaming27-maker"
+type = "add-on"
+website = "https://github.com/rexiongaming27-maker/one-take-camera"
+tags = ["Camera", "Animation"]
+blender_version_min = "4.2.0"
+license = ["SPDX:MIT"]
+copyright = ["2026 one-take-camera contributors"]
