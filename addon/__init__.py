@@ -19,14 +19,19 @@ KINDS = (
     ("dive", "Dive", "Builds speed late and arcs over the edge: falling into a place"),
     ("whip", "Whip", "Still, violent, still: jump to a new angle"),
     ("hold", "Hold", "Stay on the last pose, creeping in slightly so it never freezes"),
-)
-ICONS = {"smooth": "IPO_EASE_IN_OUT", "dive": "IPO_EXPO", "whip": "IPO_BACK", "hold": "PAUSE"}
+    ("glide", "Glide", "Like Smooth with a lower top speed: long, calm dolly moves"),
+)       # new kinds go at the end: saved files store the position in this list
+MOVES = tuple(k for k in KINDS if k[0] != "hold")
+ICONS = {"smooth": "IPO_EASE_IN_OUT", "dive": "IPO_EXPO", "whip": "IPO_BACK", "hold": "PAUSE",
+         "glide": "IPO_SINE"}
 ARC, KICK = {"dive": 25}, {"dive": 14, "whip": 10}
 
 
 class OneTakeMove(bpy.types.PropertyGroup):
     kind: EnumProperty(name="Move", items=KINDS, default="smooth")
     seconds: FloatProperty(name="Seconds", default=1.2, min=0.05, soft_max=10)
+    anchor: BoolProperty(name="Keep last subject in view", description="When pulling out to "
+                         "something new, slide aside only as fast as the view opens")
     push: FloatProperty(name="Creep in", default=0.06, min=-0.9, max=0.9, subtype="FACTOR",
                         description="How much closer the camera gets during the hold")
     target: FloatVectorProperty(name="Look at", subtype="TRANSLATION")
@@ -91,7 +96,8 @@ def build_take(scene):
         if m.kind == "hold":
             take.hold(m.seconds, m.push)
         else:
-            take.to(pose(m), m.seconds, m.kind, ARC.get(m.kind, 0), KICK.get(m.kind, 0), m.kind)
+            take.to(pose(m), m.seconds, m.kind, ARC.get(m.kind, 0), KICK.get(m.kind, 0), m.kind,
+                    m.anchor)
     if s.loop:
         last = next((m for m in reversed(s.moves[1:]) if m.kind != "hold"), s.moves[0])
         take.to(first.but(yaw=nearest_turn(first.yaw, last.yaw),
@@ -127,14 +133,14 @@ class ONETAKE_OT_add_view(bpy.types.Operator):
     bl_idname, bl_label = "one_take.add_view", "Add This View"
     bl_description = "Move the camera to what the 3D viewport shows now"
     bl_options = {"REGISTER", "UNDO"}
-    kind: EnumProperty(name="Move", items=KINDS[:3], default="smooth")
+    kind: EnumProperty(name="Move", items=MOVES, default="smooth")
 
     @classmethod
     def poll(cls, context):
         return getattr(context.space_data, "region_3d", None) is not None
 
     def execute(self, context):
-        seconds = {"smooth": 1.4, "dive": 1.3, "whip": 0.5}[self.kind]
+        seconds = {"smooth": 1.4, "glide": 2.0, "dive": 1.3, "whip": 0.5}[self.kind]
         add(context.scene.one_take, self.kind, seconds, view_pose(context.space_data.region_3d, 50))
         return {"FINISHED"}
 
@@ -273,6 +279,8 @@ class ONETAKE_PT_panel(bpy.types.Panel):
             else:
                 for name in ("target", "follow", "dist", "yaw", "pitch", "roll", "fov"):
                     box.prop(m, name)
+                if s.index:
+                    box.prop(m, "anchor")
         col.separator()
         for name in ("camera", "shake", "portrait", "blur", "loop"):
             col.prop(s, name)
