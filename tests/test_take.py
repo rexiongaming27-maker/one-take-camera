@@ -4,7 +4,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from camkit import Take, Pose, basis  # noqa: E402
+from camkit import Take, Pose, basis, nearest_turn, pose_from_axes  # noqa: E402
 from camkit.easing import EASES  # noqa: E402
 from scenes import chai_take as S  # noqa: E402
 
@@ -32,6 +32,36 @@ class Core(unittest.TestCase):
             a, b = tk.raw(s[0] - 1e-6), tk.raw(s[0] + 1e-6)
             self.assertAlmostEqual(a.yaw, b.yaw, places=2)
             self.assertAlmostEqual(a.dist, b.dist, places=2)
+
+    def test_pose_survives_a_round_trip_through_camera_axes(self):
+        for yaw, pitch, roll in ((0, 0, 0), (130, 35, 20), (-75, -40, -160), (20, 90, 0)):
+            p = Pose((1, 2, 3), 7, yaw, pitch, roll).at(0)
+            _, r, u, f = basis(p)
+            back = basis(pose_from_axes(p.target, p.dist, r, u, f).at(0))
+            for a, b in zip(basis(p), back):
+                self.assertLess(math.dist(a, b), 1e-6, (yaw, pitch, roll))
+
+    def test_nearest_turn_takes_the_short_way(self):
+        self.assertAlmostEqual(nearest_turn(-170, 175), 190)
+        self.assertAlmostEqual(nearest_turn(10, 725), 730)
+
+    def test_looped_shake_has_no_jump_at_the_seam(self):
+        still = Take(Pose()).to(Pose(), 5, "linear")
+        for loop, joined in ((True, True), (False, False)):
+            ps = still.sample(shake=1, loop=loop)
+            step = max(abs(a.yaw - b.yaw) for a, b in zip(ps, ps[1:]))
+            seam = abs(ps[-1].yaw - ps[0].yaw)
+            self.assertEqual(seam <= step * 1.01, joined)
+
+    def test_mistakes_get_a_readable_error(self):
+        for wrong in (lambda: Take(Pose()).sample(),
+                      lambda: Take(Pose()).raw(0),
+                      lambda: Take(Pose(dist=0)).hold(1).sample(),
+                      lambda: Take(Pose()).to(Pose(), 1, "bouncy"),
+                      lambda: Take(Pose()).to(Pose(), 0),
+                      lambda: Take(Pose()).hold(1).frame("night")):
+            with self.assertRaises(ValueError):
+                wrong()
 
 
 class Demo(unittest.TestCase):
@@ -62,8 +92,11 @@ class Demo(unittest.TestCase):
                 self.assertFalse(inside, f"frame {i}")
 
     def test_swap_happens_while_covered(self):
-        for f in (self.take.frame("night") - 1, self.take.frame("night")):
-            self.assertLess(self.path[f - 1].dist, .95)
+        for fps in (24, 25, 30, 60):
+            take = S.build(fps)
+            path, f = take.sample(), take.frame("night")
+            for i in (f - 1, f):
+                self.assertLess(path[i - 1].dist, .95, f"{fps} fps, frame {i}")
 
 
 if __name__ == "__main__":
