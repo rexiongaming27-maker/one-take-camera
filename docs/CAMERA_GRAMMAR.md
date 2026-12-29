@@ -19,6 +19,7 @@ Even in a hold of 1 to 2.5 seconds, the camera creeps in 5-10% or turns a few de
 | `slam` | keeps accelerating, never settles | pushing into a surface |
 | `snap` | bursts out, long settle | coming out of a surface |
 | `smooth` | gentle at both ends | cranes and orbits |
+| `glide` | same, with a lower top speed | long, calm dolly moves |
 
 A `slam` followed by a `snap` makes two separate scenes feel like one move, because the speed is high on both sides of the cut.
 
