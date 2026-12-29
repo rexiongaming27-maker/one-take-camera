@@ -13,7 +13,7 @@ Make a Blender camera fly through your scene in **one continuous take**: dive in
 
 ## Use it in Blender, no code
 
-1. Get `one_take_camera-0.2.0.zip`: from the [Releases page](https://github.com/rexiongaming27-maker/one-take-camera/releases) if it is listed there, or download this repository and run `python build_addon.py`, which puts it in `dist/`.
+1. Get `one_take_camera-0.3.0.zip`: from the [Releases page](https://github.com/rexiongaming27-maker/one-take-camera/releases) if it is listed there, or download this repository and run `python build_addon.py`, which puts it in `dist/`.
 2. In Blender: **Edit > Preferences > Get Extensions**, open the menu at the top right, choose **Install from Disk** and pick the zip.
 3. In the 3D View, press **N** and open the **One Take** tab.
 4. Select an object, choose a preset, and click **Bake Camera**. Press Space to play it.
@@ -50,8 +50,11 @@ bake(take)
 | `dive_in(pose, dur, arc)` | Fall into something big; `arc` carries the camera over its edge |
 | `whip_to(pose, dur)` | Jump to a new angle |
 | `crane(pose, dur)` | Rise or orbit |
+| `glide(pose, dur, arc, anchor)` | Long, calm dolly move |
 | `surface_swap(surface, reveal, mark)` | Fill the frame with a surface, change the scene, come back out |
-| `to(pose, dur, ease, arc, fov_kick)` | Everything else |
+| `to(pose, dur, ease, arc, fov_kick, anchor)` | Everything else |
+
+`anchor=True` is for pulling out from one subject to another beside it: the view slides aside only as fast as it opens, so the first subject stays in the picture.
 
 **Pose:** `target`, `dist`, `yaw` (0 looks along +Y), `pitch` (0 is eye level, 90 is straight down), `roll` and `fov`, with angles in degrees. Any of them can be a function of time, so following something is `target=lambda t: (t * 2, 0, 1)`.
 

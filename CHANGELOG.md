@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- New `glide` move: like `smooth` with a lower top speed, for long, calm dolly moves.
+- New `anchor=True` for `to()` and `glide()`: when the camera pulls out to a new target, the old one stays in the picture.
+- Both are in the Blender panel: the **Glide** move and **Keep last subject in view**.
+
 ## 0.2.0
 
 - Blender add-on: build a take from the 3D View sidebar, with presets, "add this view" and object following.
