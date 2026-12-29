@@ -40,6 +40,24 @@ class Pose:
         return replace(self, **kw)
 
 
+def pose_from_axes(target, dist, right, up, forward, fov=50.0):
+    """Inverse of `basis`: read a pose off any camera's axes (unit vectors)."""
+    pitch = math.degrees(math.asin(max(-1.0, min(1.0, -forward[2]))))
+    if math.hypot(forward[0], forward[1]) > 1e-4:
+        yaw = math.degrees(math.atan2(-forward[0], forward[1]))
+    else:                       # straight up/down: put the whole spin into yaw
+        yaw = math.degrees(math.atan2(right[1], right[0]))
+    _, r0, u0, _ = basis(Pose(yaw=yaw, pitch=pitch))
+    roll = math.degrees(math.atan2(sum(a * b for a, b in zip(right, u0)),
+                                   sum(a * b for a, b in zip(right, r0))))
+    return Pose(tuple(target), dist, yaw, pitch, roll, fov)
+
+
+def nearest_turn(angle, reference):
+    """Same direction as `angle`, written so the move from `reference` is short."""
+    return angle + 360 * round((reference - angle) / 360)
+
+
 def basis(p):
     """(position, right, up, forward) of a resolved pose. Safe at pitch 90."""
     y, q, r = (math.radians(a) for a in (p.yaw, p.pitch, p.roll))
@@ -110,12 +128,16 @@ class Take:
         return self.t
 
     def raw(self, t):
+        if not self.segments:
+            raise ValueError("this take has no moves yet; add hold(), to(), ...")
         t = min(max(t, 0.0), self.t)
         t0, t1, a, b, ease, arc, kick, _ = next(
             (s for s in self.segments if t < s[1]), self.segments[-1])
         x = (t - t0) / (t1 - t0)
         k, m = ease(x), easing.bump(x)
         p, q = a.at(t), b.at(t)
+        if p.dist <= 0 or q.dist <= 0:
+            raise ValueError(f"pose distance must be above 0 (at {t:.2f}s)")
         mix = lambda u, v: u + (v - u) * k
         return Pose(
             tuple(mix(u, v) for u, v in zip(p.target, q.target)),
@@ -124,10 +146,19 @@ class Take:
             mix(p.yaw, q.yaw), mix(p.pitch, q.pitch) + arc * m,
             mix(p.roll, q.roll), mix(p.fov, q.fov) + kick * m)
 
-    def sample(self, smooth=0.05, shake=0.0):
+    def sample(self, smooth=0.05, shake=0.0, loop=False):
         """One pose per frame. `smooth` (seconds) rounds the joints between
-        moves; `shake` adds tiny deterministic handheld drift in degrees."""
+        moves; `shake` adds tiny deterministic handheld drift in degrees;
+        `loop` makes that drift end where it began, for looping videos."""
         n = round(self.t * self.fps)
+        if not n:
+            raise ValueError("this take has no moves yet; add hold(), to(), ...")
+
+        def rate(w):            # whole number of cycles over the take
+            turn = math.tau * self.fps / n
+            return max(1, round(w / turn)) * turn if loop else w
+        drift = [(rate(a), rate(b))
+                 for a, b in ((1.9, 3.7), (2.3, 4.1), (1.3, 2.9))]
         sub = [i * smooth for i in (-2, -1.5, -1, -.5, 0, .5, 1, 1.5, 2)]
         w = [math.exp(-.5 * (s / smooth) ** 2) if smooth else 1. for s in sub]
         out = []
@@ -139,7 +170,7 @@ class Take:
             ps = [self.raw(t + s * k) for s in sub]
             avg = lambda g: sum(a * g(p) for a, p in zip(w, ps)) / sum(w)
             sh = [shake * (math.sin(t * a) + .6 * math.sin(t * b + 1))
-                  for a, b in ((1.9, 3.7), (2.3, 4.1), (1.3, 2.9))]
+                  for a, b in drift]
             out.append(Pose(
                 tuple(avg(lambda p, j=j: p.target[j]) for j in range(3)),
                 math.exp(avg(lambda p: math.log(p.dist))),
@@ -149,6 +180,9 @@ class Take:
 
     def frame(self, mark):
         """1-based Blender frame of a named mark."""
+        if mark not in self.marks:
+            raise ValueError(f"no mark {mark!r}; this take has: "
+                             + (", ".join(self.marks) or "none"))
         return round(self.marks[mark] * self.fps) + 1
 
     def table(self):

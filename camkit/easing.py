@@ -35,7 +35,11 @@ EASES = {f.__name__: f for f in (linear, smooth, whip, dive, snap, slam)}
 
 
 def get(e):
-    return e if callable(e) else EASES[e]
+    if callable(e):
+        return e
+    if e not in EASES:
+        raise ValueError(f"unknown ease {e!r}; use one of {', '.join(EASES)}")
+    return EASES[e]
 
 
 def bump(x):

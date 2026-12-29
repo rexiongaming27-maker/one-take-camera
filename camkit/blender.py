@@ -5,22 +5,26 @@ from mathutils import Matrix
 from .take import basis
 
 
-def bake(take, camera=None, smooth=0.05, shake=0.0, portrait=True):
-    """Keyframe every frame. Creates a camera if none is given."""
+def bake(take, camera=None, smooth=0.05, shake=0.0, portrait=True,
+         loop=False, start=1):
+    """Keyframe every frame from `start`. Creates a camera if none is given;
+    a given camera loses its old animation, so baking again is safe."""
+    poses, last = take.sample(smooth, shake, loop), None
     scene = bpy.context.scene
     if camera is None:
         camera = bpy.data.objects.new("OneTake", bpy.data.cameras.new("OneTake"))
         scene.collection.objects.link(camera)
+    camera.animation_data_clear()
     data = camera.data
+    data.animation_data_clear()
     data.sensor_fit = "VERTICAL"
     data.clip_start, data.clip_end = 0.05, 2000
     camera.rotation_mode = "QUATERNION"
-    scene.camera, scene.render.fps = camera, take.fps
+    scene.camera, scene.render.fps = camera, round(take.fps)
     if portrait:
         scene.render.resolution_x, scene.render.resolution_y = 1080, 1920
-    poses, last = take.sample(smooth, shake), None
-    scene.frame_start, scene.frame_end = 1, len(poses)
-    for i, p in enumerate(poses, 1):
+    scene.frame_start, scene.frame_end = start, start + len(poses) - 1
+    for i, p in enumerate(poses, start):
         pos, r, u, f = basis(p)
         q = Matrix([(r[k], u[k], -f[k]) for k in range(3)]).to_quaternion()
         if last and last.dot(q) < 0:
