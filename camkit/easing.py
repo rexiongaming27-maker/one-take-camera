@@ -11,6 +11,11 @@ def smooth(x):
     return x * x * x * (x * (6 * x - 15) + 10)
 
 
+def glide(x):
+    """Like smooth, but with a lower top speed. Long, calm dolly moves."""
+    return x * x * (3 - 2 * x)
+
+
 def whip(x):
     """Almost still, violent middle, almost still. Whip moves and hidden swaps."""
     return 8 * x ** 4 if x < 0.5 else 1 - 8 * (1 - x) ** 4
@@ -31,7 +36,7 @@ def slam(x):
     return x ** 3
 
 
-EASES = {f.__name__: f for f in (linear, smooth, whip, dive, snap, slam)}
+EASES = {f.__name__: f for f in (linear, smooth, glide, whip, dive, snap, slam)}
 
 
 def get(e):

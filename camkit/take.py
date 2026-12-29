@@ -80,13 +80,16 @@ class Take:
         self.segments, self.marks = [], {}
 
     # ---- the two primitives -------------------------------------------
-    def to(self, pose, dur, ease="smooth", arc=0.0, fov_kick=0.0, name="move"):
+    def to(self, pose, dur, ease="smooth", arc=0.0, fov_kick=0.0, name="move",
+           anchor=False):
         """Move to `pose`. arc adds pitch mid-move (goes over obstacles);
-        fov_kick widens the lens mid-move (sells speed)."""
+        fov_kick widens the lens mid-move (sells speed); anchor slides the
+        view aside only as fast as it opens, so that a pull-out to a new
+        target keeps the old one in the picture."""
         if dur <= 0:
             raise ValueError("duration must be positive")
         self.segments.append((self.t, self.t + dur, self.pose, pose,
-                              easing.get(ease), arc, fov_kick, name))
+                              easing.get(ease), arc, fov_kick, name, anchor))
         self.t += dur
         self.pose = pose
         return self
@@ -115,6 +118,9 @@ class Take:
     def crane(self, pose, dur=1.6):
         return self.to(pose, dur, "smooth", name="crane")
 
+    def glide(self, pose, dur=2.0, arc=0.0, anchor=False):
+        return self.to(pose, dur, "glide", arc, 0, "glide", anchor)
+
     def surface_swap(self, surface, reveal, mark="swap", into=0.5, out=0.65):
         """Push until a surface fills the frame, swap the world, pull out."""
         self.to(surface, into, "slam", name="push_into_surface")
@@ -131,7 +137,7 @@ class Take:
         if not self.segments:
             raise ValueError("this take has no moves yet; add hold(), to(), ...")
         t = min(max(t, 0.0), self.t)
-        t0, t1, a, b, ease, arc, kick, _ = next(
+        t0, t1, a, b, ease, arc, kick, _, anchor = next(
             (s for s in self.segments if t < s[1]), self.segments[-1])
         x = (t - t0) / (t1 - t0)
         k, m = ease(x), easing.bump(x)
@@ -139,10 +145,14 @@ class Take:
         if p.dist <= 0 or q.dist <= 0:
             raise ValueError(f"pose distance must be above 0 (at {t:.2f}s)")
         mix = lambda u, v: u + (v - u) * k
+        # geometric, so the subject grows at an even perceived rate
+        dist = math.exp(mix(math.log(p.dist), math.log(q.dist)))
+        gap, side = q.dist - p.dist, k
+        if anchor and abs(gap) > 1e-6 * p.dist:
+            side = (dist - p.dist) / gap
         return Pose(
-            tuple(mix(u, v) for u, v in zip(p.target, q.target)),
-            # geometric, so the subject grows at an even perceived rate
-            math.exp(mix(math.log(p.dist), math.log(q.dist))),
+            tuple(u + (v - u) * side for u, v in zip(p.target, q.target)),
+            dist,
             mix(p.yaw, q.yaw), mix(p.pitch, q.pitch) + arc * m,
             mix(p.roll, q.roll), mix(p.fov, q.fov) + kick * m)
 
