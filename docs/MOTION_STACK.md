@@ -1,45 +1,45 @@
-# Motion stack: reel ke 20 repos
+# Motion stack
 
-Source: [@codewithnishant](https://www.instagram.com/reel/DhUeccVgTyZ/). Reel link DM se deti hai; neeche ke links GitHub par alag se dhoonde gaye hain. Inmein se koi bhi is repo ko chalane ke liye zaroori nahi hai.
+Related tools for camera work and motion graphics, collected from [a reel by @codewithnishant](https://www.instagram.com/reel/DhUeccVgTyZ/). The links were found on GitHub separately, because the reel only sends its list by direct message. None of them is needed to run this repository.
 
-## Camera moves ke kaam ke
+## Useful for camera moves
 
-| Repo | Kaam |
+| Repository | What it does |
 |---|---|
-| [ahujasid/mcp-for-blender](https://github.com/ahujasid/mcp-for-blender) | Claude ko khule hue Blender se jodta hai |
-| [theatre-js/theatre](https://github.com/theatre-js/theatre) | Browser mein camera keyframes ka timeline editor |
-| [mrdoob/three.js](https://github.com/mrdoob/three.js) | Browser 3D |
-| [pmndrs/react-three-fiber](https://github.com/pmndrs/react-three-fiber) | three.js, React ke andar |
-| [pmndrs/postprocessing](https://github.com/pmndrs/postprocessing) | three.js ke liye bloom, depth of field |
-| [dimforge/rapier](https://github.com/dimforge/rapier) | Physics: takkar, girna, gaadi |
-| [FFmpeg/FFmpeg](https://github.com/FFmpeg/FFmpeg) | Frames se video (`render.py` yahi use karta hai) |
+| [ahujasid/mcp-for-blender](https://github.com/ahujasid/mcp-for-blender) | Connects Claude to an open Blender |
+| [theatre-js/theatre](https://github.com/theatre-js/theatre) | Timeline editor for camera keyframes in the browser |
+| [mrdoob/three.js](https://github.com/mrdoob/three.js) | 3D in the browser |
+| [pmndrs/react-three-fiber](https://github.com/pmndrs/react-three-fiber) | three.js inside React |
+| [pmndrs/postprocessing](https://github.com/pmndrs/postprocessing) | Bloom and depth of field for three.js |
+| [dimforge/rapier](https://github.com/dimforge/rapier) | Physics: collisions, falling, vehicles |
+| [FFmpeg/FFmpeg](https://github.com/FFmpeg/FFmpeg) | Turns frames into video (`render.py` uses it) |
 
-## Video aur 2D motion
+## Video and 2D motion
 
-| Repo | Kaam |
+| Repository | What it does |
 |---|---|
-| [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | HTML se video |
-| [remotion-dev/remotion](https://github.com/remotion-dev/remotion) | React se video |
-| [remotion-dev/skills](https://github.com/remotion-dev/skills) | Remotion ke agent skills |
-| [greensock/GSAP](https://github.com/greensock/GSAP) | Web animation aur easing |
+| [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | Video from HTML |
+| [remotion-dev/remotion](https://github.com/remotion-dev/remotion) | Video from React |
+| [remotion-dev/skills](https://github.com/remotion-dev/skills) | Agent skills for Remotion |
+| [greensock/GSAP](https://github.com/greensock/GSAP) | Web animation and easing |
 | [ManimCommunity/manim](https://github.com/ManimCommunity/manim) | Maths animation (original: [3b1b/manim](https://github.com/3b1b/manim)) |
-| [Zulko/moviepy](https://github.com/Zulko/moviepy) | Python mein video editing |
+| [Zulko/moviepy](https://github.com/Zulko/moviepy) | Video editing in Python |
 | [patriciogonzalezvivo/lygia](https://github.com/patriciogonzalezvivo/lygia) | Shader functions |
-| [Tonejs/Tone.js](https://github.com/Tonejs/Tone.js) | Code se music |
+| [Tonejs/Tone.js](https://github.com/Tonejs/Tone.js) | Music from code |
 
-## Claude aur skills
+## Claude and skills
 
-| Repo | Kaam |
+| Repository | What it does |
 |---|---|
 | [anthropics/claude-code](https://github.com/anthropics/claude-code) | Claude Code |
-| [anthropics/skills](https://github.com/anthropics/skills) | Anthropic ke skills |
+| [anthropics/skills](https://github.com/anthropics/skills) | Skills by Anthropic |
 | [iart-ai/motion-skills](https://github.com/iart-ai/motion-skills) | Motion graphics skills |
-| [LottieFiles/motion-design-skill](https://github.com/LottieFiles/motion-design-skill) | Timing aur easing ke rules. **Andaza:** reel sirf "lottie motion skill" likhti hai |
-| "blender skills" | **Pakka nahi.** Is naam ke kai repos hain, jaise [EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills) aur [kevinbadi/blender-skills](https://github.com/kevinbadi/blender-skills) |
+| [LottieFiles/motion-design-skill](https://github.com/LottieFiles/motion-design-skill) | Rules for timing and easing. **A guess:** the reel only says "lottie motion skill" |
+| "blender skills" | **Not certain.** Several repositories use this name, such as [EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills) and [kevinbadi/blender-skills](https://github.com/kevinbadi/blender-skills) |
 
-## "Totally free" poora sach nahi
+## Not all of it is free for every use
 
-- **LYGIA:** Prosperity licence. Non-commercial kaam free; commercial kaam ke liye sirf 30 din ka trial.
-- **Remotion:** individuals aur chhoti companies ke liye free, badi companies ko paid licence chahiye.
+- **LYGIA:** Prosperity licence. Non-commercial use is free; commercial use only gets a 30-day trial.
+- **Remotion:** free for individuals and small companies; larger companies need a paid licence.
 
-Client ya paid kaam se pehle har repo ki LICENSE file dekh lo. Kisi bhi skill ko install karne se pehle uski `SKILL.md` padho, kyunki wo Claude ko instructions deti hai.
+Read each repository's LICENSE before paid work. Before installing any skill, read its `SKILL.md`, because it gives instructions to your AI assistant.

@@ -1,51 +1,51 @@
 # Camera grammar
 
-Reel ka asli pattern: **hold, tez move, hold**. Move ka kaam dikhana nahi, agli duniya tak pahunchana hai. Zyada time holds ko milta hai.
+The basic pattern of a one-take video is **hold, fast move, hold**. A move is not there to be admired; it carries the viewer to the next place. Holds get most of the time.
 
-## 1. Camera ko orbit ki tarah socho
+## 1. Think of the camera as an orbit
 
-Position keyframe karne ke bajay chaar sawal: kis cheez ko dekh raha hoon (`target`), kitni door (`dist`), kis side se (`yaw`), kitna upar se (`pitch`). Isse subject frame mein hi rehta hai, chahe camera kitna bhi tez ho.
+Instead of keyframing positions, answer four questions: what am I looking at (`target`), from how far (`dist`), from which side (`yaw`), and from how high (`pitch`)? The subject then stays in frame however fast the camera moves.
 
-## 2. Hold kabhi dead nahi hota
+## 2. A hold is never dead
 
-1-2.5 second ke hold mein bhi camera 5-10% aage creep karta hai, ya kuch degree ghoomta hai. Poora ruk gaya to agla whip jhatka lagega.
+Even in a hold of 1 to 2.5 seconds, the camera creeps in 5-10% or turns a few degrees. If it stops completely, the next fast move feels like a jolt.
 
-## 3. Speed curve hi feel hai
+## 3. The speed curve is the feeling
 
-| Curve | Feel | Kahan |
+| Curve | Feels like | Use it for |
 |---|---|---|
-| `dive` | der se speed, naram landing | duniya ke andar girna |
-| `whip` | shaant, dhamaka, shaant | jagah badalna |
-| `slam` | speed badhti jaaye, ruke nahi | surface mein ghusna |
-| `snap` | turant bahar, lamba settle | surface se nikalna |
-| `smooth` | dono taraf naram | crane, orbit |
+| `dive` | speed builds late, soft landing | falling into a place |
+| `whip` | calm, burst, calm | jumping to a new angle |
+| `slam` | keeps accelerating, never settles | pushing into a surface |
+| `snap` | bursts out, long settle | coming out of a surface |
+| `smooth` | gentle at both ends | cranes and orbits |
 
-`slam` ke baad `snap` lagane se do alag scene ek hi move lagte hain: speed cut ke dono taraf barabar mehsoos hoti hai.
+A `slam` followed by a `snap` makes two separate scenes feel like one move, because the speed is high on both sides of the cut.
 
-## 4. Distance ko multiply karo, add nahi
+## 4. Multiply distance, don't add it
 
-88 se 7 tak seedha interpolate karoge to aakhir mein subject achanak phat kar bada hota hai. Kit `log(dist)` interpolate karta hai, isliye zoom barabar lagta hai.
+If you interpolate from 88 to 7 in a straight line, the subject suddenly explodes in size at the end. The kit interpolates `log(dist)`, so the zoom feels even all the way.
 
-## 5. Swap chhupane ke teen tareeke
+## 5. Three ways to hide a scene change
 
-- **Surface:** kapde ya deewar mein push, frame bhar jaaye, scene badlo, usi texture se bahar.
-- **Wipe:** koi cheez lens ke saamne se guzre: khamba, gaadi, panna.
-- **Blur:** whip ke sabse tez hisse mein.
+- **Surface:** push into cloth or a wall until it fills the frame, change the scene, pull out of the same texture.
+- **Wipe:** something passes right in front of the lens: a pillar, a vehicle, a page.
+- **Blur:** the fastest part of a whip.
 
-Swap 1-2 frame ka hota hai. Demo mein `tests/` check karta hai ki us waqt sail frame ko dhake hue hai.
+The change itself takes one or two frames. In the demo, a test checks that the sail covers the lens at that moment.
 
-## 6. Follow mein thodi der
+## 6. Follow with a small delay
 
-Camera ka yaw subject ke mudne ke 0.3-0.4 second baad mudta hai. Bina delay ke camera subject se chipka lagta hai.
+Let the camera's yaw turn 0.3-0.4 seconds after the subject does. Without that delay the camera looks glued to it.
 
-## 7. Tez move mein lens chauda karo
+## 7. Widen the lens during fast moves
 
-Move ke beech FOV 10-14 degree badhao aur wapas lao (`fov_kick`), motion blur ke saath. Ye is kit ka choice hai; reel mein exact lens values bahar se pata nahi chalti.
+Open the field of view by 10-14 degrees in the middle of a move and bring it back (`fov_kick`), together with motion blur.
 
-## 8. Axis badalte raho
+## 8. Keep changing the axis
 
-Lagatar do moves ek hi direction mein mat karo. Aage, upar, seedha neeche, side, phir aage. Plan view (`pitch` 85+) do eye-level shots ke beech ka sabse saaf reset hai.
+Avoid two moves in a row in the same direction. Go forward, up, straight down, sideways, then forward again. A plan view (`pitch` above 85) is the cleanest reset between two eye-level shots.
 
-## 9. Loop band karo
+## 9. Close the loop
 
-Aakhri pose wahi rakho jo pehla tha. Roll aur yaw 360 par khatam ho sakte hain, picture wahi rahegi.
+End on the pose you started from. Roll and yaw may finish on 360; the picture is the same.
