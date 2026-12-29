@@ -79,6 +79,20 @@ for f in range(101, scene.frame_end + 1, 4):
     scene.frame_set(f)
     assert off_centre(f, cube.matrix_world.translation.copy()) < 1.5, f
 
+# glide out to a second subject with "keep last subject in view"
+first = Vector((0, 0, 0))
+drift = {}
+for keep in (False, True):
+    s.moves.clear()
+    s.loop = False
+    for kind, x, dist in (("smooth", 0, 2), ("glide", 5, 20)):
+        m = s.moves.add()
+        m.kind, m.seconds, m.target, m.dist, m.pitch, m.anchor = kind, 2, (x, 0, 0), dist, 0, keep
+    assert op.bake() == {"FINISHED"}
+    drift[keep] = max(off_centre(f, first)
+                      for f in range(scene.frame_start, scene.frame_end + 1))
+assert drift[True] < 14.2 < 17 < drift[False], drift      # 14.04 = where it ends up
+
 # a view turned into a pose gives back the same camera
 region = type("Region", (), {})()
 view = s.camera.matrix_world.normalized()

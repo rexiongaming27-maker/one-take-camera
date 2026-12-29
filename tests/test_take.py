@@ -53,6 +53,30 @@ class Core(unittest.TestCase):
             seam = abs(ps[-1].yaw - ps[0].yaw)
             self.assertEqual(seam <= step * 1.01, joined)
 
+    def test_glide_is_calmer_than_smooth(self):
+        top = {e: max(EASES[e]((i + 1) / 200) - EASES[e](i / 200) for i in range(200))
+               for e in ("glide", "smooth")}
+        self.assertLess(top["glide"], top["smooth"] * .85)
+
+    def test_anchor_keeps_the_old_subject_in_the_picture(self):
+        """Pull out from one thing to another beside it: how far does the first
+        one drift from the middle, compared with where it ends up?"""
+        def worst(anchor):
+            tk = Take(Pose((0, 0, 0), 2)).glide(Pose((5, 0, 0), 20), 2, anchor=anchor)
+            ps = [tk.raw(i / 50) for i in range(101)]
+            return max(p.target[0] / p.dist for p in ps) / (5 / 20)
+        self.assertLessEqual(worst(True), 1.0001)
+        self.assertGreater(worst(False), 1.2)
+
+    def test_anchor_changes_neither_end_nor_a_move_at_one_distance(self):
+        a, b = Pose((0, 0, 0), 4), Pose((3, 1, 0), 9)
+        tk = Take(a).glide(b, 1, anchor=True)
+        self.assertEqual(tk.raw(0).target, a.target)
+        for u, v in zip(tk.raw(1).target, b.target):
+            self.assertAlmostEqual(u, v)
+        level = [Take(a).glide(b.but(dist=4), 1, anchor=x).raw(.3) for x in (True, False)]
+        self.assertEqual(*level)
+
     def test_mistakes_get_a_readable_error(self):
         for wrong in (lambda: Take(Pose()).sample(),
                       lambda: Take(Pose()).raw(0),
